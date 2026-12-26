@@ -1,0 +1,36 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "sallstudio-arquitetura-local",
+  "main": "worker/build/worker/shim.mjs",
+  "compatibility_date": "2026-11-27",
+  "workers_dev": false,
+  "preview_urls": false,
+  "vars": { "ADMIN_EMAIL": "admin@sallstudio.local", "LOCAL_EMAIL_LOGIN": "true" },
+  "build": { "command": "worker-build --release", "cwd": "worker", "watch_dir": "worker/src" },
+  "assets": {
+    "directory": "dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api", "/api/*", "/admin", "/admin/*", "/index.html", "/projetos/*", "/sitemap.xml"]
+  },
+  "d1_databases": [{ "binding": "DB", "database_name": "sallstudio-local", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "worker/migrations" }],
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "sallstudio-local-media" }],
+  "images": { "binding": "IMAGES" },
+  "triggers": { "crons": ["*/15 * * * *"] },
+  "observability": { "enabled": true },
+  "env": {
+    "producao": {
+      "name": "arquitetura",
+      "workers_dev": true,
+      "preview_urls": false,
+      "vars": {
+        "CANONICAL_HOST": "",
+        "LOCAL_EMAIL_LOGIN": "false"
+      },
+      "d1_databases": [{ "binding": "DB", "database_name": "sallstudio-producao", "database_id": "3e1280b0-2fb9-46e7-a3c3-cc5e811dd720", "migrations_dir": "worker/migrations" }],
+      "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "sallstudio-producao-media" }],
+      "images": { "binding": "IMAGES" },
+      "triggers": { "crons": ["*/15 * * * *"] }
+    }
+  }
+}
