@@ -159,26 +159,55 @@ export function findTechnicalFieldEntryIndex(
   });
 }
 
-export function resolveProjectTechnicalFacts(
+export type ProjectTechnicalFact = {
+  label: string;
+  value: string;
+};
+
+export type ProjectTechnicalFactGroups = {
+  primary: ProjectTechnicalFact[];
+  bottom: ProjectTechnicalFact[];
+};
+
+function normalizeComparableLabel(label: string) {
+  return normalizeFieldLabel(label)
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+}
+
+export function resolveProjectTechnicalFactGroups(
   project: Pick<Project, "category" | "architects" | "location" | "year" | "technical_fields">,
   categoryFields?: CategoryTechnicalField[],
-): { label: string; value: string }[] {
+): ProjectTechnicalFactGroups {
   const definitions = categoryFields ?? defaultCategoryTechnicalFields[project.category];
   const consumed = new Set<number>();
-  const facts: { label: string; value: string }[] = [];
+  const primary: ProjectTechnicalFact[] = [];
+  const yearFacts: ProjectTechnicalFact[] = [];
+  const locationFacts: ProjectTechnicalFact[] = [];
+
+  const pushNonBuiltinFact = (fact: ProjectTechnicalFact) => {
+    const normalized = normalizeComparableLabel(fact.label);
+    if (normalized === "ano") {
+      yearFacts.push(fact);
+    } else if (normalized === "localizacao") {
+      locationFacts.push(fact);
+    } else {
+      primary.push(fact);
+    }
+  };
 
   for (const def of definitions) {
     if (def.builtin === "architects") {
-      if (project.architects.trim()) facts.push({ label: def.label, value: project.architects });
+      if (project.architects.trim()) primary.push({ label: def.label, value: project.architects });
       continue;
     }
     if (def.builtin === "location") {
-      if (project.location.trim()) facts.push({ label: def.label, value: project.location });
+      if (project.location.trim()) locationFacts.push({ label: def.label, value: project.location });
       continue;
     }
     if (def.builtin === "year") {
       if (project.year !== null && project.year !== undefined) {
-        facts.push({ label: def.label, value: String(project.year) });
+        yearFacts.push({ label: def.label, value: String(project.year) });
       }
       continue;
     }
@@ -192,7 +221,7 @@ export function resolveProjectTechnicalFacts(
       consumed.add(index);
       const entry = project.technical_fields[index];
       if (entry.value.trim()) {
-        facts.push({
+        pushNonBuiltinFact({
           label: def.kind === "choice" ? resolveChoiceLabel(def, entry.label) : def.label,
           value: entry.value,
         });
@@ -202,11 +231,22 @@ export function resolveProjectTechnicalFacts(
 
   project.technical_fields.forEach((entry, index) => {
     if (!consumed.has(index) && entry.label.trim() && entry.value.trim()) {
-      facts.push({ label: entry.label, value: entry.value });
+      pushNonBuiltinFact({ label: entry.label, value: entry.value });
     }
   });
 
-  return facts;
+  return {
+    primary,
+    bottom: [...yearFacts, ...locationFacts],
+  };
+}
+
+export function resolveProjectTechnicalFacts(
+  project: Pick<Project, "category" | "architects" | "location" | "year" | "technical_fields">,
+  categoryFields?: CategoryTechnicalField[],
+): ProjectTechnicalFact[] {
+  const { primary, bottom } = resolveProjectTechnicalFactGroups(project, categoryFields);
+  return [...primary, ...bottom];
 }
 
 export function normalizeProjectTechnicalFieldsForCategory(

@@ -62,6 +62,7 @@ test("login sob pressão exige um desafio válido e continua verificando a senha
   });
 
   const db = await worker.getD1Database("DB");
+  assert.equal((await worker.dispatchFetch(origin + "/api/admin/session")).status, 401);
   const schema = await readFile(new URL("../worker/migrations/0003_admin_password.sql", import.meta.url), "utf8");
   for (const statement of schema.split(";").map((part) => part.trim()).filter(Boolean)) {
     await db.prepare(statement).run();

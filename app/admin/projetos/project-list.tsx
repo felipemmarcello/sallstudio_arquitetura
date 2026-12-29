@@ -2,7 +2,6 @@ import { MediaImage } from "@/components/media-image";
 import Link from "@/lib/navigation";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { getSettings, saveProjectDescriptions } from "@/lib/api/data";
-import { isLocalPreview } from "@/lib/site-mode";
 import { Plus, ArrowUpRight, Eye } from "lucide-react";
 import { type AdminProjectSummary, type Project, categories, mediaUrl } from "@/lib/types";
 import { Button } from "@/components/ui/button";
@@ -35,7 +34,7 @@ function DescriptionSetting() {
     try {
       await saveProjectDescriptions(visible);
       setSaved(visible);
-      setMessage(isLocalPreview ? "Preferência salva neste navegador." : "Preferência salva.");
+      setMessage("Preferência salva.");
     } catch {
       setMessage("Não foi possível salvar a preferência. Tente novamente.");
     } finally {
@@ -55,7 +54,7 @@ function DescriptionSetting() {
       <Button type="submit" variant="outline" disabled={saved === undefined || saved === visible || saving}>
         {saving ? "Salvando…" : "Salvar"}
       </Button>
-      <span role="status">{message || (isLocalPreview && "Apenas neste navegador.")}</span>
+      <span role="status">{message}</span>
     </form>
   );
 }
@@ -172,7 +171,7 @@ function ProjectRows<T extends Project>({ projects, notice, actions }: {
           {notice}
         </p>
       )}
-      <DescriptionSetting />
+      {!readOnly && <DescriptionSetting />}
       {!projects.length ? (
         <Empty className="admin-empty">
           {readOnly ? <EmptyTitle>Nenhum projeto publicado.</EmptyTitle> : (

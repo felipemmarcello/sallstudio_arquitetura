@@ -1335,6 +1335,7 @@
 }
 /* Exact mirror of public .site-footer at 1536px (desktop) and 390px (mobile). */
 .footer-live-preview {
+  container-type: inline-size;
   background: #432719;
   color: #e9dccb;
   font-family: "Urbanist", "Helvetica Neue", Arial, sans-serif;
@@ -1357,6 +1358,10 @@
   padding-block-end: 24px;
 }
 .footer-live-preview-mobile .footer-live-top {
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 16px;
   padding-inline: 6%;
   padding-block-end: 16px;
 }
@@ -1369,13 +1374,24 @@
   text-box: trim-both cap alphabetic;
 }
 .footer-live-preview-mobile .footer-live-copyright {
+  display: flex;
+  align-items: center;
+  min-block-size: 33px;
   font-size: 11px;
+  text-align: start;
 }
 .footer-live-links {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 24px;
+}
+.footer-live-preview-mobile .footer-live-links {
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  margin-inline-start: auto;
+  gap: 2px;
 }
 .footer-live-link {
   display: flex;

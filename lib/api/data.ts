@@ -1,16 +1,9 @@
 import { api, ApiError } from "./http";
 import { cloneCategoryTechnicalFields, defaultSettings, mediaUrl, type Media, type Project, type ProjectSlide } from "../types";
 import type { EditableSettings } from "../settings-tabs";
-import { isLocalPreview } from "../site-mode";
-
-const descriptionKey = "sall:show-project-descriptions";
 
 export async function saveProjectDescriptions(visible: boolean) {
-  if (isLocalPreview) {
-    localStorage.setItem(descriptionKey, String(visible));
-  } else {
-    await api("/admin/settings/projetos", "PATCH", { show_project_descriptions: visible });
-  }
+  await api("/admin/settings/projetos", "PATCH", { show_project_descriptions: visible });
   invalidateSettingsCache();
 }
 
@@ -37,12 +30,6 @@ export function getSettings() {
           ...values,
           category_technical_fields: cloneCategoryTechnicalFields(values.category_technical_fields),
         };
-        if (isLocalPreview) {
-          try {
-            const local = localStorage.getItem(descriptionKey);
-            if (local !== null) settings.show_project_descriptions = local === "true";
-          } catch { /* Keep the site preference when browser storage is unavailable. */ }
-        }
         return settings;
       })
       .catch((error) => {

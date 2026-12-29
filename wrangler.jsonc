@@ -5,7 +5,6 @@
   "compatibility_date": "2026-11-27",
   "workers_dev": false,
   "preview_urls": false,
-  "vars": { "ADMIN_EMAIL": "admin@sallstudio.local", "LOCAL_EMAIL_LOGIN": "true" },
   "build": { "command": "worker-build --release", "cwd": "worker", "watch_dir": "worker/src" },
   "assets": {
     "directory": "dist",
@@ -16,7 +15,6 @@
   "d1_databases": [{ "binding": "DB", "database_name": "sallstudio-local", "database_id": "00000000-0000-0000-0000-000000000000", "migrations_dir": "worker/migrations" }],
   "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "sallstudio-local-media" }],
   "images": { "binding": "IMAGES" },
-  "triggers": { "crons": ["*/15 * * * *"] },
   "observability": { "enabled": true },
   "env": {
     "producao": {

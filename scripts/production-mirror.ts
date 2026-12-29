@@ -13,6 +13,7 @@ export function productionMirror(origin: string): Plugin {
 
   const mirror: Connect.NextHandleFunction = async (req, res, next) => {
     const url = URL.parse(req.url ?? "/", "http://localhost");
+    if (url?.pathname === "/admin") res.setHeader("X-Sallstudio-Mode", "read-only");
     if (!url || (url.pathname !== "/api" && !url.pathname.startsWith("/api/"))) return next();
 
     function fail(status: number, error: string) {

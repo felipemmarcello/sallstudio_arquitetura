@@ -1,9 +1,8 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { readFile } from "node:fs/promises";
 import sharp from "sharp";
 import { createPasswordSalt, derivePasswordKey } from "../lib/auth-password.mjs";
-import { testPassword } from "../scripts/admin-password.mjs";
+import { localAdminEmail as ownerEmail, testPassword } from "../scripts/admin-password.mjs";
 
 const origin = "http://127.0.0.1:8796";
 let sessionCookie = "";
@@ -86,8 +85,6 @@ await call("/api/admin/session", { headers: { "Sec-Fetch-Site": "same-origin" },
 await call("/api/admin/session", { status: 401 });
 await call("/api/admin/acessos", { status: 401 });
 await call("/api/admin/acessos", { method: "POST", value: {}, status: 401 });
-const config = JSON.parse(await readFile(new URL("../wrangler.jsonc", import.meta.url), "utf8"));
-const ownerEmail = config.vars.ADMIN_EMAIL;
 assert.deepEqual((await call("/api/admin/login")).data, { email_only: false });
 await call("/api/admin/login", { method: "POST", value: { email: ownerEmail }, status: 400 });
 const memberEmail = "membro@sallstudio.test";

@@ -30,16 +30,14 @@ A redação institucional da Inicial e de Sobre nós fica em `lib/site-copy.ts` 
 - Rust estável instalado pelo [rustup](https://rustup.rs/) com Cargo. Para o toolchain MSVC, instale as ferramentas de build do Visual Studio com o componente **Desenvolvimento para desktop com C++**.
 - Alvo `wasm32-unknown-unknown` para compilar a API. O Wrangler é instalado pelo `npm ci`. A instalação de `worker-build` 0.9.0 usa o Cargo 1.99.0, que funcionou no Windows durante a validação.
 
-Para abrir o espelho local, execute na raiz do projeto.
+Para preparar o ambiente de desenvolvimento, execute na raiz do projeto.
 
 ```powershell
 npm ci
 npm run dev
 ```
 
-O [site local](http://127.0.0.1:5173/) consulta os projetos publicados, as imagens e as configurações públicas de produção. A página aberta verifica alterações na publicação a cada 15 segundos enquanto está visível. O formulário de contato fica visível com os campos e o envio desativados. O [painel de produção](https://arquitetura.sallstudio.workers.dev/admin/login) é o local para editar o conteúdo. Se o endereço público mudar, configure `VITE_SITE_URL` em `.env` com a nova origem HTTPS e reinicie o servidor local.
-
-Em [Admin → Projetos](http://127.0.0.1:5173/admin), o espelho local lista os projetos publicados e permite abrir a ficha e a galeria sem registrar visualizações. Rascunhos, métricas e ações de alteração ficam disponíveis apenas no painel autenticado.
+O [site local](http://127.0.0.1:5173/) e o [painel local](http://127.0.0.1:5173/admin) exibem os dados públicos do D1 e as imagens do R2 pela API do site publicado. O painel abre sem login em modo de leitura. O servidor local aceita somente GET e HEAD nas rotas públicas permitidas. Rascunhos, contas e alterações ficam no [painel de produção](https://arquitetura.sallstudio.workers.dev/admin/login).
 
 ## Verificar e testar
 
@@ -48,7 +46,7 @@ npm run check
 npm run preview
 ```
 
-A [prévia do build](http://127.0.0.1:8787/) também consulta os dados públicos de produção em modo de leitura.
+A [prévia do build](http://127.0.0.1:8787/) consulta os dados públicos de produção em modo de leitura. Se o endereço público mudar, configure `VITE_SITE_URL` em `.env` com a nova origem HTTPS e reinicie a prévia.
 
 Para testar a API do Worker, instale o alvo Rust e o empacotador, compile e inicie o ambiente de testes isolado.
 

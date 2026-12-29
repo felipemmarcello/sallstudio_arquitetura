@@ -7,6 +7,7 @@ import {
   getChoiceOptions,
   normalizeProjectTechnicalFieldsForCategory,
   resolveChoiceLabel,
+  resolveProjectTechnicalFactGroups,
   resolveProjectTechnicalFacts,
   validateCategoryTechnicalFieldsList,
 } from "../lib/technical-fields.ts";
@@ -62,7 +63,7 @@ test("compatibilidade com formato legado alternate_label e seleção com 3+ opç
   assert.equal(resolveChoiceLabel(multiOptionField, "Inexistente"), "Interiores");
 });
 
-test("resolveProjectTechnicalFacts respeita ordem customizada, escolhas múltiplas e legado de paisagismo", () => {
+test("resolveProjectTechnicalFacts sempre posiciona Ano e Localização ao final na sequência Ano Localização", () => {
   const paisagismoLegacy = {
     category: "paisagismo",
     architects: "Sall Studio",
@@ -73,11 +74,12 @@ test("resolveProjectTechnicalFacts respeita ordem customizada, escolhas múltipl
   assert.deepEqual(resolveProjectTechnicalFacts(paisagismoLegacy), [
     { label: "Arquitetura", value: "Sall Studio" },
     { label: "Interiores", value: "Equipe Verde" },
-    { label: "Localização", value: "Sorocaba" },
     { label: "Ano", value: "2025" },
+    { label: "Localização", value: "Sorocaba" },
   ]);
 
   const customCasas = [
+    { id: "location", builtin: "location", kind: "fixed", label: "Cidade" },
     { id: "year", builtin: "year", kind: "fixed", label: "Ano de entrega" },
     {
       id: "iluminacao",
@@ -98,11 +100,67 @@ test("resolveProjectTechnicalFacts respeita ordem customizada, escolhas múltipl
     ],
   };
   assert.deepEqual(resolveProjectTechnicalFacts(casa, customCasas), [
-    { label: "Ano de entrega", value: "2026" },
     { label: "Automação", value: "Casa Smart" },
     { label: "Projeto arquitetônico", value: "Sall Studio" },
     { label: "Extra legado", value: "Valor" },
+    { label: "Ano de entrega", value: "2026" },
+    { label: "Cidade", value: "Campinas" },
   ]);
+});
+
+test("resolveProjectTechnicalFactGroups separa os demais campos de Ano e Localização para a linha inferior", () => {
+  const singlePrimary = {
+    category: "apartamentos",
+    architects: "",
+    location: "Sorocaba, SP",
+    year: 2025,
+    technical_fields: [{ field_id: "interiores", label: "Interiores", value: "Sall Studio" }],
+  };
+  assert.deepEqual(resolveProjectTechnicalFactGroups(singlePrimary), {
+    primary: [{ label: "Interiores", value: "Sall Studio" }],
+    bottom: [
+      { label: "Ano", value: "2025" },
+      { label: "Localização", value: "Sorocaba, SP" },
+    ],
+  });
+
+  const onlyLocation = {
+    category: "apartamentos",
+    architects: "",
+    location: "Sorocaba, SP",
+    year: null,
+    technical_fields: [{ field_id: "interiores", label: "Interiores", value: "Sall Studio" }],
+  };
+  assert.deepEqual(resolveProjectTechnicalFactGroups(onlyLocation), {
+    primary: [{ label: "Interiores", value: "Sall Studio" }],
+    bottom: [{ label: "Localização", value: "Sorocaba, SP" }],
+  });
+
+  const customNonBuiltinLabels = {
+    category: "comerciais",
+    architects: "",
+    location: "",
+    year: null,
+    technical_fields: [
+      { label: "Localização", value: "São Paulo, SP" },
+      { label: "Interiores", value: "Sall Studio" },
+      { label: "Ano", value: "2024" },
+    ],
+  };
+  assert.deepEqual(
+    resolveProjectTechnicalFactGroups(customNonBuiltinLabels, [
+      { id: "loc_custom", kind: "fixed", label: "Localização" },
+      { id: "interiores", kind: "fixed", label: "Interiores" },
+      { id: "ano_custom", kind: "fixed", label: "Ano" },
+    ]),
+    {
+      primary: [{ label: "Interiores", value: "Sall Studio" }],
+      bottom: [
+        { label: "Ano", value: "2024" },
+        { label: "Localização", value: "São Paulo, SP" },
+      ],
+    },
+  );
 });
 
 test("normalizeProjectTechnicalFieldsForCategory limpa builtins removidos e aplica escolhas de 3+ opções", () => {

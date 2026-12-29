@@ -8,11 +8,12 @@ import { Writable } from "node:stream";
 import { createPasswordSalt, derivePasswordKey, validPassword } from "../lib/auth-password.mjs";
 
 export const testPassword = "Senha-isolada-para-o-teste-2026";
+export const localAdminEmail = "admin@sallstudio.local";
 const emailPattern = /^[a-z0-9.!#$%&*+/=?^_`{|}~-]+@[a-z0-9.-]+$/;
 
 async function resolveConfiguredAdminEmail(remote) {
   const config = JSON.parse(await readFile("wrangler.jsonc", "utf8"));
-  const configured = remote ? config.env?.producao?.vars?.ADMIN_EMAIL : config.vars?.ADMIN_EMAIL;
+  const configured = remote ? config.env?.producao?.vars?.ADMIN_EMAIL : localAdminEmail;
   const fallback = remote ? process.env.ADMIN_EMAIL : undefined;
   return (configured || fallback || "").trim().toLowerCase();
 }
