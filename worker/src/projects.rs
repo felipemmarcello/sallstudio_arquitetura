@@ -85,6 +85,8 @@ pub(crate) struct ProjectInput {
     // Accept older editor payloads without saving the retired setting.
     #[serde(rename = "featured", default, skip_serializing)]
     _legacy_featured: bool,
+    // Accept the editor's cover, but persist it only in projects.cover_id.
+    #[serde(skip_serializing)]
     pub(crate) cover_id: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) slideshow_image_ids: Option<Vec<String>>,
